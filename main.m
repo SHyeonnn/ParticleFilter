@@ -7,7 +7,6 @@ MaxNumforPositioningAccuracy = 1e3; % iteration 횟수 (빠른 결과 확인 1e2
 
 NoiseVar = [0.01, 0.1, 1, 10, 100];
 Npoints = 10;
-Npt = 1e2; % particle
 
 dt = 0.1; % second[s]
 d1 = 10; % meter[m]
@@ -54,8 +53,7 @@ rangingfromAnchor1_100 = Measurement(MaxNumforPositioningAccuracy, Npoints, exac
 rangingfromAnchor2_100 = Measurement(MaxNumforPositioningAccuracy, Npoints, exactPos, Anchor2Pos, NoiseVar(5));
 rangingfromAnchor3_100 = Measurement(MaxNumforPositioningAccuracy, Npoints, exactPos, Anchor3Pos, NoiseVar(5));
 rangingfromAnchor4_100 = Measurement(MaxNumforPositioningAccuracy, Npoints, exactPos, Anchor4Pos, NoiseVar(5));
-
-% ToA Algorithm
+%% ToA Algorithm
 tic
 [all_gap_pos_toa_001, ToA_X_001, ToA_Y_001] = ToA_Alg(MaxNumforPositioningAccuracy, Npoints, exactPos, rangingfromAnchor1_001, rangingfromAnchor2_001, rangingfromAnchor3_001, rangingfromAnchor4_001);
 [all_gap_pos_toa_01, ToA_X_01, ToA_Y_01] = ToA_Alg(MaxNumforPositioningAccuracy, Npoints, exactPos, rangingfromAnchor1_01, rangingfromAnchor2_01, rangingfromAnchor3_01, rangingfromAnchor4_01);
@@ -64,7 +62,7 @@ tic
 [all_gap_pos_toa_100, ToA_X_100, ToA_Y_100] = ToA_Alg(MaxNumforPositioningAccuracy, Npoints, exactPos, rangingfromAnchor1_100, rangingfromAnchor2_100, rangingfromAnchor3_100, rangingfromAnchor4_100);
 timeLog.ToA = toc; % ToA 수행 시간 저장
 
-% ToA with LPF Algorithm
+%% ToA with LPF Algorithm
 alpha = 0:0.1:1;
 % all_loc_gap_LPF_5 = zeros(length(alpha), length(NoiseVar));
 % for i =1:length(all_loc_gap_LPF_5)
@@ -89,7 +87,14 @@ timeLog.LPF = toc; % ToA_LPF 수행 시간 저장
 [Q_10, w_k_avg_10]= Q_Matrix(dt, exactPos, MaxNumforPositioningAccuracy, ToA_X_10, ToA_Y_10);
 [Q_100, w_k_avg_100]= Q_Matrix(dt, exactPos, MaxNumforPositioningAccuracy, ToA_X_100, ToA_Y_100);
 
-% ToA with Prediction Algorithm
+% R Matrix implement
+[R_001] = R_Matrix(MaxNumforPositioningAccuracy, Npoints, rangingfromAnchor1_001, rangingfromAnchor2_001, rangingfromAnchor3_001, rangingfromAnchor4_001, NoiseVar(1));
+[R_01] = R_Matrix(MaxNumforPositioningAccuracy, Npoints, rangingfromAnchor1_01, rangingfromAnchor2_01, rangingfromAnchor3_01, rangingfromAnchor4_01, NoiseVar(2));
+[R_1] = R_Matrix(MaxNumforPositioningAccuracy, Npoints, rangingfromAnchor1_1, rangingfromAnchor2_1, rangingfromAnchor3_1, rangingfromAnchor4_1, NoiseVar(3));
+[R_10] = R_Matrix(MaxNumforPositioningAccuracy, Npoints, rangingfromAnchor1_10, rangingfromAnchor2_10, rangingfromAnchor3_10, rangingfromAnchor4_10, NoiseVar(4));
+[R_100] = R_Matrix(MaxNumforPositioningAccuracy, Npoints, rangingfromAnchor1_100, rangingfromAnchor2_100, rangingfromAnchor3_100, rangingfromAnchor4_100, NoiseVar(5));
+
+%% ToA with Prediction Algorithm
 % alpha = 0:0.1:1
 % all_loc_gap_Pred_5 = zeros(length(alpha), length(NoiseVar));
 % for i = 1:length(alpha)
@@ -106,13 +111,6 @@ tic
 [all_loc_gap_Pred_10] = ToA_Pred(alpha(3), dt, MaxNumforPositioningAccuracy, Npoints, exactPos, rangingfromAnchor1_10, rangingfromAnchor2_10, rangingfromAnchor3_10, rangingfromAnchor4_10, w_k_avg_10); % alpha = 0.2
 [all_loc_gap_Pred_100] = ToA_Pred(alpha(3), dt, MaxNumforPositioningAccuracy, Npoints, exactPos, rangingfromAnchor1_100, rangingfromAnchor2_100, rangingfromAnchor3_100, rangingfromAnchor4_100, w_k_avg_100); % alpha = 0.2
 timeLog.ToA_Pred = toc; % ToA_Pred 수행 시간 저장
-
-% R Matrix implement
-[R_001] = R_Matrix(MaxNumforPositioningAccuracy, Npoints, rangingfromAnchor1_001, rangingfromAnchor2_001, rangingfromAnchor3_001, rangingfromAnchor4_001, NoiseVar(1));
-[R_01] = R_Matrix(MaxNumforPositioningAccuracy, Npoints, rangingfromAnchor1_01, rangingfromAnchor2_01, rangingfromAnchor3_01, rangingfromAnchor4_01, NoiseVar(2));
-[R_1] = R_Matrix(MaxNumforPositioningAccuracy, Npoints, rangingfromAnchor1_1, rangingfromAnchor2_1, rangingfromAnchor3_1, rangingfromAnchor4_1, NoiseVar(3));
-[R_10] = R_Matrix(MaxNumforPositioningAccuracy, Npoints, rangingfromAnchor1_10, rangingfromAnchor2_10, rangingfromAnchor3_10, rangingfromAnchor4_10, NoiseVar(4));
-[R_100] = R_Matrix(MaxNumforPositioningAccuracy, Npoints, rangingfromAnchor1_100, rangingfromAnchor2_100, rangingfromAnchor3_100, rangingfromAnchor4_100, NoiseVar(5));
 
 % Kalman Filter
 tic
@@ -176,14 +174,14 @@ tic
 [all_gap_pos_KF_diagK_10, Trace_P_diagK_10] = KF_diagK(dt, MaxNumforPositioningAccuracy, Npoints, exactPos, rangingfromAnchor1_10, rangingfromAnchor2_10, rangingfromAnchor3_10, rangingfromAnchor4_10, ToA_X_10, ToA_Y_10, Q_10, w_k_avg_10, NoiseVar(4));
 [all_gap_pos_KF_diagK_100, Trace_P_diagK_100] = KF_diagK(dt, MaxNumforPositioningAccuracy, Npoints, exactPos, rangingfromAnchor1_100, rangingfromAnchor2_100, rangingfromAnchor3_100, rangingfromAnchor4_100, ToA_X_100, ToA_Y_100, Q_100, w_k_avg_100, NoiseVar(5));
 timeLog.KF_diagK = toc; % Kalman Filter with diag(H*Pred_P_k*H' + R) 수행 시간 저장
+%% Particle Filter
+[all_gap_pos_PF_001] = ToA_PF(dt, Npoints, MaxNumforPositioningAccuracy, exactPos, Q_001, w_k_avg_001, NoiseVar(1), ToA_X_001, ToA_Y_001);
+[all_gap_pos_PF_01] = ToA_PF(dt, Npoints, MaxNumforPositioningAccuracy, exactPos, Q_01, w_k_avg_01, NoiseVar(2), ToA_X_01, ToA_Y_01);
+[all_gap_pos_PF_1] = ToA_PF(dt, Npoints, MaxNumforPositioningAccuracy, exactPos, Q_1, w_k_avg_1, NoiseVar(3), ToA_X_1, ToA_Y_1);
+[all_gap_pos_PF_10] = ToA_PF(dt, Npoints, MaxNumforPositioningAccuracy, exactPos, Q_10, w_k_avg_10, NoiseVar(4), ToA_X_10, ToA_Y_10);
+[all_gap_pos_PF_100] = ToA_PF(dt, Npoints, MaxNumforPositioningAccuracy, exactPos, Q_100, w_k_avg_100, NoiseVar(5), ToA_X_100, ToA_Y_100);
 
-[all_gap_pos_PF_001] = PF(dt, Npoints, Npt, exactPos, Q_001, w_k_avg_001, NoiseVar(1));
-[all_gap_pos_PF_01] = PF(dt, Npoints, Npt, exactPos, Q_01, w_k_avg_01, NoiseVar(2));
-[all_gap_pos_PF_1] = PF(dt, Npoints, Npt, exactPos, Q_1, w_k_avg_1, NoiseVar(3));
-[all_gap_pos_PF_10] = PF(dt, Npoints, Npt, exactPos, Q_10, w_k_avg_10, NoiseVar(4));
-[all_gap_pos_PF_100] = PF(dt, Npoints, Npt, exactPos, Q_100, w_k_avg_100, NoiseVar(5));
-
-
+%%
 % loc_gap_LPF_5 = min(all_loc_gap_LPF_5, [], 1); % 분산 별(col) err가 가장 낮은 값들만 선정함
 % loc_gap_Pred_5 = min(all_loc_gap_Pred_5, [], 1);
 
@@ -205,9 +203,9 @@ semilogx(NoiseVar, loc_gap_ToA_5, '-bo', 'MarkerIndices', 1:5);
 hold on
 grid on
 semilogx(NoiseVar, loc_gap_LPF_5, '-yo', 'MarkerIndices', 1:5);
-semilogx(NoiseVar, loc_gap_Pred_5, '-go', 'MarkerIndices', 1:5);
+% semilogx(NoiseVar, loc_gap_Pred_5, '-go', 'MarkerIndices', 1:5);
 semilogx(NoiseVar, loc_gap_KF_5, '-ko', 'MarkerIndices', 1:5);
-semilogx(NoiseVar, loc_gap_KF_DiagQ_5, '-ro', 'MarkerIndices', 1:5);
+% semilogx(NoiseVar, loc_gap_KF_DiagQ_5, '-ro', 'MarkerIndices', 1:5);
 % semilogx(NoiseVar, loc_gap_KF_DiagK_5, '-o', 'Color', [0.5, 0.2, 0.8], 'MarkerIndices', 1:5); % 성능이 매우 열악함
 semilogx(NoiseVar, loc_gap_KF_gammaQ_5, '-mo', 'MarkerIndices', 1:5);
 semilogx(NoiseVar, loc_gap_KF_gammaQ2_5, '-co', 'MarkerIndices', 1:5);
@@ -215,7 +213,8 @@ semilogx(NoiseVar, loc_gap_PF, '-o', 'Color', [0.5, 0.2, 0.8], 'MarkerIndices', 
 hold off
 
 title('Location Accuracy Evaluation');
-legend('TOA', 'LPF based on ToA', 'Prediction based on ToA', 'KF', 'KF with Diagonal Q', 'KF with gammaQ', 'KF with gammaQ2', 'PF', 'Location', 'northwest');
+% legend('TOA', 'LPF based on ToA', 'Prediction based on ToA', 'KF', 'KF with Diagonal Q', 'KF with gammaQ', 'KF with gammaQ2', 'PF', 'Location', 'northwest');
+legend('TOA', 'LPF based on ToA', 'KF', 'KF with gammaQ', 'KF with gamma2Q', 'PF based on ToA', 'Location', 'northwest');
 xlabel('Noise Variance');
 ylabel('Location error (m)');
 
@@ -271,8 +270,8 @@ Trace_P_KF_diagK = [Trace_P_diagK_001; Trace_P_diagK_01; Trace_P_diagK_1; Trace_
 % end
 
 % Q matrix Plot
-% display(Q_001)
-% display(Q_01)
-% display(Q_1)
-% display(Q_10)
-% display(Q_100)
+display(Q_001)
+display(Q_01)
+display(Q_1)
+display(Q_10)
+display(Q_100)

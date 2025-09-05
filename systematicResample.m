@@ -1,6 +1,6 @@
 % Systematic Resampling
 function [new_particles, new_weights] = systematicResample(particles, weights)
-    N = length(weights);
+    N = length(weights); 
     new_particles = zeros(size(particles));
     new_weights = ones(N,1)/N;
     cumsum_w = cumsum(weights);
